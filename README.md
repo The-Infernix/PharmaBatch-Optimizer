@@ -1,119 +1,332 @@
-# PharmaBatch Optimizer
+# 💊 PharmaBatch Optimizer
+### AI-Powered Pharmaceutical Manufacturing Intelligence Platform
 
-An AI-driven manufacturing batch optimization engine for pharmaceutical tablet production. Uses machine learning to analyze historical batch data, identify optimal process parameters, predict equipment failure, and provide real-time monitoring.
+PharmaBatch Optimizer is an intelligent manufacturing optimization platform designed for **pharmaceutical tablet production**. By combining **machine learning**, **process optimization**, **predictive maintenance**, and **real-time monitoring**, it helps manufacturers identify optimal production parameters, improve product quality, reduce downtime, and make data-driven manufacturing decisions.
 
-## Features
+---
 
-- **Golden Batch Identification** -- Finds the best-performing historical batch configuration using composite quality scoring
-- **Predictive Quality Modeling** -- Trains Random Forest and XGBoost models to predict Hardness, Friability, Disintegration Time, and more
-- **Multi-Objective Optimization** -- Optimizes process parameters using L-BFGS-B and grid search to maximize tablet quality
-- **Failure Prediction** -- Degradation modeling, failure probability estimation, and time-to-failure forecasting with configurable risk thresholds
-- **Real-Time Monitoring** -- Simulated sensor data with anomaly detection and live dashboards
-- **REST API** -- Tiered API (Free/Pro/Enterprise) with rate limiting, key management, async jobs, and webhook support
-- **Interactive Dashboard** -- Streamlit-based UI with 8 tabs covering data exploration, model training, optimization, and more
+## ✨ Key Features
 
-## Tech Stack
+### 🏆 Golden Batch Identification
+Identify the highest-performing historical manufacturing batch using a composite quality score derived from multiple critical quality attributes (CQAs).
 
-- **Backend:** Python 3, FastAPI, SQLAlchemy
-- **ML:** scikit-learn, XGBoost, statsmodels
-- **Data:** pandas, numpy, scipy
-- **Dashboard:** Streamlit, Plotly
-- **Monitoring:** Prometheus metrics
-- **Database:** SQLite
+### 🤖 AI-Powered Quality Prediction
+Train and evaluate machine learning models to accurately predict important tablet quality metrics, including:
 
-## Project Structure
+- Hardness
+- Friability
+- Disintegration Time
+- Dissolution Rate
+- Content Uniformity
+- Additional production KPIs
 
+Supported algorithms include:
+
+- Random Forest Regressor
+- XGBoost Regressor
+
+---
+
+### ⚙️ Manufacturing Process Optimization
+
+Automatically discover optimal manufacturing parameters using multi-objective optimization techniques.
+
+Features include:
+
+- Process parameter tuning
+- Quality score maximization
+- Constraint-aware optimization
+- Deviation detection
+- Golden batch comparison
+
+Optimization methods:
+
+- L-BFGS-B
+- Grid Search
+
+---
+
+### 🔧 Predictive Maintenance
+
+Reduce unexpected equipment failures through predictive analytics.
+
+Capabilities include:
+
+- Equipment degradation modeling
+- Failure probability estimation
+- Remaining Useful Life (RUL) prediction
+- Configurable risk thresholds
+- Maintenance recommendations
+
+---
+
+### 📈 Real-Time Manufacturing Monitoring
+
+Monitor live production conditions with simulated sensor streams.
+
+Features include:
+
+- Live sensor visualization
+- Process anomaly detection
+- Threshold alerts
+- Production health monitoring
+- Interactive dashboards
+
+---
+
+### 🌐 Production-Ready REST API
+
+A scalable FastAPI-based backend featuring:
+
+- API Key Authentication
+- Free / Pro / Enterprise plans
+- Rate limiting
+- Async job processing
+- Webhook support
+- SQLAlchemy database integration
+- Prometheus monitoring
+
+---
+
+### 📊 Interactive Analytics Dashboard
+
+A modern Streamlit dashboard providing:
+
+- Data exploration
+- Batch analytics
+- Model training
+- Prediction interface
+- Optimization engine
+- Failure analysis
+- Real-time monitoring
+- Performance metrics
+
+---
+
+# 🏗️ Tech Stack
+
+| Category | Technologies |
+|-----------|--------------|
+| **Language** | Python 3 |
+| **Backend** | FastAPI, SQLAlchemy |
+| **Machine Learning** | Scikit-learn, XGBoost, Statsmodels |
+| **Data Processing** | Pandas, NumPy, SciPy |
+| **Visualization** | Streamlit, Plotly |
+| **Monitoring** | Prometheus |
+| **Database** | SQLite |
+| **API** | REST, Async Jobs, Webhooks |
+
+---
+
+# 📂 Project Structure
+
+```text
+PharmaBatch-Optimizer/
+│
+├── app.py                     # Streamlit Dashboard
+├── run.py                     # Application Launcher
+│
+├── data_processor.py          # Data ingestion & preprocessing
+├── model_trainer.py           # Machine learning pipeline
+├── golden_batch.py            # Golden Batch identification
+├── optimization_engine.py     # Multi-objective optimization
+├── failure_predictor.py       # Predictive maintenance engine
+├── realtime_monitor.py        # Live monitoring system
+│
+├── api.py                     # Basic REST API
+├── manufacturing_api.py       # Production API
+├── enhanced_api.py            # Enterprise API
+│
+├── database.py                # SQLAlchemy models
+├── monitoring.py              # Prometheus metrics
+│
+├── models/                    # Trained ML models
+├── server/                    # API testing interface
+├── *.xlsx                     # Manufacturing datasets
+└── requirements.txt
 ```
-├── app.py                    # Streamlit dashboard (main UI)
-├── run.py                    # Entry point / launcher
-├── data_processor.py         # Data loading, merging, preprocessing
-├── model_trainer.py          # ML model training (RF + XGBoost)
-├── golden_batch.py           # Golden batch identification
-├── optimization_engine.py    # Multi-objective optimization + deviation alerts
-├── failure_predictor.py      # Failure prediction + degradation modeling
-├── realtime_monitor.py       # Real-time sensor monitoring
-├── api.py                    # Basic FastAPI REST API
-├── manufacturing_api.py      # Production API with SQLite-backed key management
-├── enhanced_api.py           # Advanced API (async jobs, webhooks, Redis)
-├── database.py               # SQLAlchemy ORM for API keys
-├── monitoring.py             # Prometheus metrics middleware
-├── models/                   # Saved trained ML models (.pkl)
-├── server/                   # Web-based API tester UI
-├── *.xlsx                    # Input batch data files
-└── requirements.txt          # Python dependencies
-```
 
-## Installation
+---
+
+# 🚀 Installation
+
+Clone the repository
 
 ```bash
-git clone <repo-url>
+git clone <repository-url>
 cd IIT-H
+```
 
+Create a virtual environment
+
+```bash
 python -m venv venv
-venv\Scripts\activate          # Windows
-# source venv/bin/activate     # Linux/Mac
+```
 
+Activate the environment
+
+### Windows
+
+```bash
+venv\Scripts\activate
+```
+
+### Linux / macOS
+
+```bash
+source venv/bin/activate
+```
+
+Install dependencies
+
+```bash
 pip install -r requirements.txt
 pip install fastapi uvicorn sqlalchemy python-dotenv pydantic requests
 ```
 
-For the enhanced API:
+### Optional (Enterprise API)
 
 ```bash
 pip install redis aiohttp prometheus_client
 ```
 
-## Usage
+---
 
-### Streamlit Dashboard (recommended)
+# ▶️ Running the Project
+
+## Interactive Dashboard (Recommended)
 
 ```bash
 python run.py
-# or
+```
+
+or
+
+```bash
 streamlit run app.py
 ```
 
-Opens at `http://localhost:8501`. Upload the two Excel files (process data + production data) via the sidebar, then navigate through the tabs.
+Open:
 
-### REST API
+```
+http://localhost:8501
+```
+
+Upload:
+
+- Process Parameters Excel file
+- Production Data Excel file
+
+Then explore the dashboard's analytics, predictions, optimization, and monitoring modules.
+
+---
+
+## REST API
+
+Start the production API
 
 ```bash
 python manufacturing_api.py
 ```
 
-API docs at `http://localhost:8000/docs`. Supports three tiers with different rate limits.
+Swagger documentation
 
-### Client Example
+```
+http://localhost:8000/docs
+```
+
+---
+
+## API Client Example
 
 ```bash
 python client_example.py
 ```
 
-## API Tiers
+---
 
-| Tier | Key | Rate Limit |
-|------|-----|------------|
-| Free | `free_key_123` | 100 requests/day |
-| Pro | `pro_key_456` | 10,000 requests/day |
-| Enterprise | `enterprise_key_789` | 100,000 requests/day |
+# 🔑 API Plans
 
-## Input Data
+| Plan | API Key | Daily Requests |
+|-------|---------|----------------|
+| Free | `free_key_123` | 100 |
+| Pro | `pro_key_456` | 10,000 |
+| Enterprise | `enterprise_key_789` | 100,000 |
 
-The system expects two Excel files:
+---
 
-- **Process Parameters:** `Batch_ID`, `Temperature_C`, `Pressure_Bar`, `Humidity_Percent`, `Motor_Speed_RPM`, `Compression_Force_kN`, etc.
-- **Production Data:** `Batch_ID`, `Hardness`, `Friability`, `Disintegration_Time`, `Dissolution_Rate`, `Content_Uniformity`, etc.
+# 📥 Input Data
 
-## Testing
+The application requires **two Excel datasets**.
+
+### Process Parameters
+
+Contains manufacturing process variables such as:
+
+- Batch_ID
+- Temperature_C
+- Pressure_Bar
+- Humidity_Percent
+- Motor_Speed_RPM
+- Compression_Force_kN
+- Blend_Time
+- Lubrication_Time
+- ...and other process parameters.
+
+---
+
+### Production Quality Data
+
+Contains laboratory quality measurements including:
+
+- Batch_ID
+- Hardness
+- Friability
+- Disintegration_Time
+- Dissolution_Rate
+- Content_Uniformity
+- Yield
+- Additional quality metrics
+
+---
+
+# 🧪 Testing & Validation
+
+Utility scripts are included for validating the data pipeline.
 
 ```bash
-python check_data.py           # Inspect data files
-python debug_data.py           # Debug batch ID mismatches
-python debug_test.py           # End-to-end pipeline test
+python check_data.py
 ```
 
-No formal test framework is configured. Testing is done via utility scripts.
+Validate dataset integrity.
 
-## License
+```bash
+python debug_data.py
+```
 
-MIT
+Detect Batch ID mismatches.
+
+```bash
+python debug_test.py
+```
+
+Run an end-to-end pipeline validation.
+
+---
+
+# 🎯 Core Capabilities
+
+- AI-driven batch quality prediction
+- Golden batch discovery
+- Process parameter optimization
+- Predictive equipment maintenance
+- Real-time production monitoring
+- REST API for external integrations
+- Interactive analytics dashboard
+- Production-ready architecture
+
+---
+
+# 📄 License
+
+This project is licensed under the **MIT License**.
