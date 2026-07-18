@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏭 Industrial AI • Real-Time Monitor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #0a0f1e;
+            min-height: 100vh;
+            padding: 24px;
+            color: #e2e8f0;
+        }
+
+        /* Import Inter font */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* Glass morphism effect */
+        .glass-card {
+            background: rgba(18, 25, 45, 0.7);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(66, 153, 225, 0.2);
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(66, 153, 225, 0.1) inset;
+        }
+
+        /* Header - Cyberpunk style */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 24px;
+            padding: 24px 32px;
+            background: linear-gradient(135deg, #1a1f35 0%, #0d1425 100%);
+            border-radius: 24px;
+            border: 1px solid #2d3a5e;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(66, 153, 225, 0.2), transparent);
+            animation: shine 8s infinite;
+        }
+
+        @keyframes shine {
+            0% { left: -100%; }
+            20% { left: 100%; }
+            100% { left: 100%; }
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff 0%, #a0c8ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header h1::before {
+            content: "🏭";
+            font-size: 36px;
+            filter: drop-shadow(0 0 10px #4299e1);
+        }
+
+        .connection-status {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 10px 20px;
+            border-radius: 40px;
+            border: 1px solid #2d3a5e;
+            backdrop-filter: blur(5px);
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #4CAF50;
+            box-shadow: 0 0 20px #4CAF50;
+            animation: pulse 2s infinite;
+        }
+
+        .status-indicator.disconnected {
+            background: #f44336;
+            box-shadow: 0 0 20px #f44336;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.1); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        /* Control Panel */
+        .control-panel {
+            padding: 28px;
+            margin-bottom: 28px;
+            background: rgba(18, 25, 45, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            border: 1px solid rgba(66, 153, 225, 0.3);
+        }
+
+        .control-panel h2 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 24px;
+            color: #a0c8ff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .slider-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 28px;
+        }
+
+        .slider-item {
+            background: rgba(10, 15, 30, 0.6);
+            padding: 20px;
+            border-radius: 20px;
+            border: 1px solid #2d3a5e;
+            transition: all 0.3s ease;
+        }
+
+        .slider-item:hover {
+            border-color: #4299e1;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(66, 153, 225, 0.2);
+        }
+
+        .slider-item label {
+            display: block;
+            margin-bottom: 12px;
+            color: #a0c8ff;
+            font-weight: 500;
+            font-size: 15px;
+        }
+
+        .slider-item input[type=range] {
+            width: 100%;
+            height: 6px;
+            background: #2d3a5e;
+            border-radius: 3px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .slider-item input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            background: #4299e1;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 20px #4299e1;
+            border: 2px solid #fff;
+        }
+
+        .slider-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #4299e1;
+            text-align: center;
+            margin-top: 12px;
+            text-shadow: 0 0 10px rgba(66, 153, 225, 0.5);
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 14px 24px;
+            border: none;
+            border-radius: 40px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.05);
+            color: #e2e8f0;
+            border: 1px solid rgba(66, 153, 225, 0.3);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3182ce, #5a67d8);
+            border: none;
+            color: white;
+            box-shadow: 0 5px 15px rgba(49, 130, 206, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(49, 130, 206, 0.6);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #38a169, #2c7a4d);
+            border: none;
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #e53e3e, #c53030);
+            border: none;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid #4a5568;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: #718096;
+        }
+
+        /* Metrics Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .metric-card {
+            background: linear-gradient(135deg, #1a1f35, #0d1425);
+            border-radius: 24px;
+            padding: 24px;
+            border: 1px solid #2d3a5e;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #4299e1, #9f7aea);
+        }
+
+        .metric-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            border-color: #4299e1;
+        }
+
+        .metric-title {
+            color: #a0c8ff;
+            font-size: 15px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .metric-value {
+            font-size: 42px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 8px;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+        }
+
+        .metric-unit {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .metric-status {
+            font-size: 13px;
+            padding: 6px 12px;
+            border-radius: 40px;
+            display: inline-block;
+            font-weight: 600;
+            margin-top: 12px;
+        }
+
+        .status-normal {
+            background: rgba(72, 187, 120, 0.2);
+            color: #9ae6b4;
+            border: 1px solid #48bb78;
+        }
+
+        .status-warning {
+            background: rgba(237, 137, 54, 0.2);
+            color: #fbd38d;
+            border: 1px solid #ed8936;
+        }
+
+        .status-critical {
+            background: rgba(245, 101, 101, 0.2);
+            color: #feb2b2;
+            border: 1px solid #f56565;
+        }
+
+        /* Chart Container */
+        .chart-container {
+            padding: 28px;
+            margin-bottom: 28px;
+            background: rgba(18, 25, 45, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            border: 1px solid rgba(66, 153, 225, 0.3);
+        }
+
+        .chart-container h3 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #a0c8ff;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            width: 100%;
+            height: 0;
+            padding-bottom: 40%;
+            min-height: 350px;
+            background: rgba(10, 15, 30, 0.6);
+            border-radius: 16px;
+            padding: 20px;
+        }
+
+        #trendChart {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            width: calc(100% - 40px) !important;
+            height: calc(100% - 40px) !important;
+        }
+
+        /* Alerts Section */
+        .alerts-section {
+            padding: 28px;
+            margin-bottom: 28px;
+            background: rgba(18, 25, 45, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            border: 1px solid rgba(66, 153, 225, 0.3);
+        }
+
+        .alerts-section h3 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #a0c8ff;
+        }
+
+        .alerts-list {
+            max-height: 250px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .alerts-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .alerts-list::-webkit-scrollbar-track {
+            background: #1a1f35;
+            border-radius: 3px;
+        }
+
+        .alerts-list::-webkit-scrollbar-thumb {
+            background: #4299e1;
+            border-radius: 3px;
+        }
+
+        .alert-item {
+            padding: 16px 20px;
+            border-radius: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: slideIn 0.3s ease;
+            border: 1px solid transparent;
+        }
+
+        .alert-critical {
+            background: rgba(245, 101, 101, 0.15);
+            border-left: 4px solid #f56565;
+        }
+
+        .alert-warning {
+            background: rgba(237, 137, 54, 0.15);
+            border-left: 4px solid #ed8936;
+        }
+
+        .alert-time {
+            color: #718096;
+            font-size: 12px;
+            margin-left: auto;
+            white-space: nowrap;
+        }
+
+        /* Stats Row */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #1a1f35, #0d1425);
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid #2d3a5e;
+        }
+
+        .stat-box .label {
+            color: #a0c8ff;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .stat-box .value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #fff;
+            text-shadow: 0 0 15px rgba(66, 153, 225, 0.5);
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            border: 3px solid rgba(66, 153, 225, 0.1);
+            border-top: 3px solid #4299e1;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .metrics-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 16px;
+            }
+
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .chart-wrapper {
+                padding-bottom: 70%;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-row {
+                grid-template-columns: 1fr;
+            }
+
+            .chart-wrapper {
+                padding-bottom: 100%;
+            }
+
+            .btn {
+                padding: 12px 16px;
+                font-size: 13px;
+            }
+        }
+
+        /* Glowing effects */
+        .glow {
+            animation: glow 3s infinite;
+        }
+
+        @keyframes glow {
+            0% { box-shadow: 0 0 5px #4299e1; }
+            50% { box-shadow: 0 0 20px #4299e1; }
+            100% { box-shadow: 0 0 5px #4299e1; }
+        }
+
+        /* Floating animation for header */
+        .float {
+            animation: float 6s infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+            100% { transform: translateY(0px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header with cyberpunk effect -->
+        <div class="header">
+            <h1>
+                <span>Industrial AI • Real-Time Monitor</span>
+            </h1>
+            <div class="connection-status">
+                <span style="color: #a0c8ff;">⚡ API Status:</span>
+                <div class="status-indicator" id="statusIndicator"></div>
+                <span id="statusText" style="font-weight: 600;">Checking...</span>
+            </div>
+        </div>
+
+        <!-- Control Panel -->
+        <div class="control-panel">
+            <h2>⚙️ Process Control</h2>
+            <div class="slider-grid">
+                <div class="slider-item">
+                    <label>🌡️ Temperature</label>
+                    <input type="range" id="tempSlider" min="20" max="90" value="45" step="0.5">
+                    <div class="slider-value" id="tempValue">45.0°C</div>
+                </div>
+                <div class="slider-item">
+                    <label>⚡ Pressure</label>
+                    <input type="range" id="pressureSlider" min="0.1" max="3.0" value="0.8" step="0.1">
+                    <div class="slider-value" id="pressureValue">0.8 Bar</div>
+                </div>
+                <div class="slider-item">
+                    <label>📳 Vibration</label>
+                    <input type="range" id="vibSlider" min="0" max="2.5" value="0.2" step="0.1">
+                    <div class="slider-value" id="vibValue">0.2 mm/s</div>
+                </div>
+            </div>
+            
+            <div class="button-group">
+                <button class="btn btn-primary" onclick="addReading()">
+                    <span>➕</span> Add Reading
+                </button>
+                <button class="btn btn-success" onclick="toggleAutoMode()" id="autoBtn">
+                    <span>🔄</span> Start Auto
+                </button>
+                <button class="btn btn-danger" onclick="clearData()">
+                    <span>🗑️</span> Clear Data
+                </button>
+                <button class="btn btn-secondary" onclick="checkAPI()">
+                    <span>🔌</span> Check API
+                </button>
+            </div>
+        </div>
+
+        <!-- Live Metrics -->
+        <div class="metrics-grid" id="metricsGrid"></div>
+
+        <!-- Charts -->
+        <div class="chart-container">
+            <h3>📈 Live Trends (Last 30 Readings)</h3>
+            <div class="chart-wrapper">
+                <canvas id="trendChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Alerts -->
+        <div class="alerts-section">
+            <h3>🚨 Alert Feed</h3>
+            <div class="alerts-list" id="alertsList">
+                <div class="alert-item" style="justify-content: center; color: #718096;">
+                    No active alerts
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-row">
+            <div class="stat-box">
+                <div class="label">Total Readings</div>
+                <div class="value" id="totalReadings">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="label">Active Alerts</div>
+                <div class="value" id="activeAlerts">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="label">Health Score</div>
+                <div class="value" id="healthScore">100%</div>
+            </div>
+            <div class="stat-box">
+                <div class="label">Last Update</div>
+                <div class="value" id="lastUpdate">--:--:--</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart.js Library -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <script>
+        // Configuration
+        const API_URL = 'http://localhost:8000';
+        let API_KEY = '';
+        
+        // Data storage
+        let readings = [];
+        let alerts = [];
+        let autoMode = false;
+        let autoInterval;
+        let chart;
+        
+        // Initialize chart
+        function initChart() {
+            const ctx = document.getElementById('trendChart').getContext('2d');
+            
+            if (chart) chart.destroy();
+            
+            chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [
+                        {
+                            label: 'Temperature (°C)',
+                            data: [],
+                            borderColor: '#f56565',
+                            backgroundColor: 'rgba(245, 101, 101, 0.1)',
+                            tension: 0.4,
+                            fill: true,
+                            borderWidth: 2,
+                            pointRadius: 3,
+                            pointBackgroundColor: '#f56565',
+                            pointBorderColor: '#fff'
+                        },
+                        {
+                            label: 'Pressure (Bar)',
+                            data: [],
+                            borderColor: '#4299e1',
+                            backgroundColor: 'rgba(66, 153, 225, 0.1)',
+                            tension: 0.4,
+                            fill: true,
+                            borderWidth: 2,
+                            pointRadius: 3,
+                            pointBackgroundColor: '#4299e1',
+                            pointBorderColor: '#fff'
+                        },
+                        {
+                            label: 'Vibration (mm/s)',
+                            data: [],
+                            borderColor: '#48bb78',
+                            backgroundColor: 'rgba(72, 187, 120, 0.1)',
+                            tension: 0.4,
+                            fill: true,
+                            borderWidth: 2,
+                            pointRadius: 3,
+                            pointBackgroundColor: '#48bb78',
+                            pointBorderColor: '#fff'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: { duration: 300 },
+                    plugins: {
+                        legend: {
+                            labels: { color: '#a0c8ff', usePointStyle: true }
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            backgroundColor: '#1a1f35',
+                            titleColor: '#fff',
+                            bodyColor: '#a0c8ff',
+                            borderColor: '#4299e1',
+                            borderWidth: 1
+                        }
+                    },
+                    scales: {
+                        y: {
+                            grid: { color: 'rgba(66, 153, 225, 0.1)' },
+                            ticks: { color: '#a0c8ff' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#a0c8ff' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Check API connection
+        async function checkAPI() {
+            const indicator = document.getElementById('statusIndicator');
+            const statusText = document.getElementById('statusText');
+            
+            try {
+                const response = await fetch(`${API_URL}/health`);
+                if (response.ok) {
+                    indicator.className = 'status-indicator';
+                    statusText.textContent = 'Connected';
+                    statusText.style.color = '#9ae6b4';
+                } else {
+                    throw new Error('API not responding');
+                }
+            } catch (error) {
+                indicator.className = 'status-indicator disconnected';
+                statusText.textContent = 'Disconnected';
+                statusText.style.color = '#feb2b2';
+            }
+        }
+
+        // Generate reading
+        function generateReading() {
+            const temp = parseFloat(document.getElementById('tempSlider').value);
+            const pressure = parseFloat(document.getElementById('pressureSlider').value);
+            const vib = parseFloat(document.getElementById('vibSlider').value);
+            
+            const noise = (val) => val * (1 + (Math.random() - 0.5) * 0.05);
+            
+            return {
+                timestamp: new Date(),
+                Temperature_C: noise(temp),
+                Pressure_Bar: noise(pressure),
+                Vibration_mm_s: noise(vib)
+            };
+        }
+
+        // Check anomalies
+        function checkAnomalies(reading) {
+            const anomalies = [];
+            const thresholds = {
+                Temperature_C: { max: 70, critical: 85 },
+                Pressure_Bar: { max: 2.0, critical: 2.5 },
+                Vibration_mm_s: { max: 1.2, critical: 1.8 }
+            };
+            
+            for (let [param, value] of Object.entries(reading)) {
+                if (param === 'timestamp') continue;
+                
+                const thresh = thresholds[param];
+                if (!thresh) continue;
+                
+                if (value > thresh.critical) {
+                    anomalies.push({ 
+                        parameter: param, 
+                        severity: 'CRITICAL', 
+                        message: `${param}: ${value.toFixed(1)} exceeds critical threshold`,
+                        time: new Date()
+                    });
+                } else if (value > thresh.max) {
+                    anomalies.push({ 
+                        parameter: param, 
+                        severity: 'WARNING', 
+                        message: `${param}: ${value.toFixed(1)} exceeds warning threshold`,
+                        time: new Date()
+                    });
+                }
+            }
+            
+            return anomalies;
+        }
+
+        // Add reading
+        function addReading() {
+            const reading = generateReading();
+            const newAnomalies = checkAnomalies(reading);
+            
+            readings.push(reading);
+            if (readings.length > 30) readings.shift();
+            
+            newAnomalies.forEach(anomaly => alerts.unshift(anomaly));
+            if (alerts.length > 20) alerts = alerts.slice(0, 20);
+            
+            updateDisplay();
+        }
+
+        // Update display
+        function updateDisplay() {
+            if (readings.length === 0) return;
+            
+            const latest = readings[readings.length - 1];
+            
+            // Update metrics
+            const getStatus = (value, max, critical) => {
+                if (value > critical) return 'critical';
+                if (value > max) return 'warning';
+                return 'normal';
+            };
+            
+            const tempStatus = getStatus(latest.Temperature_C, 70, 85);
+            const pressureStatus = getStatus(latest.Pressure_Bar, 2.0, 2.5);
+            const vibStatus = getStatus(latest.Vibration_mm_s, 1.2, 1.8);
+            
+            document.getElementById('metricsGrid').innerHTML = `
+                <div class="metric-card">
+                    <div class="metric-title">🌡️ Temperature</div>
+                    <div class="metric-value">${latest.Temperature_C.toFixed(1)}</div>
+                    <div class="metric-unit">°C</div>
+                    <div class="metric-status status-${tempStatus}">${tempStatus.toUpperCase()}</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-title">⚡ Pressure</div>
+                    <div class="metric-value">${latest.Pressure_Bar.toFixed(2)}</div>
+                    <div class="metric-unit">Bar</div>
+                    <div class="metric-status status-${pressureStatus}">${pressureStatus.toUpperCase()}</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-title">📳 Vibration</div>
+                    <div class="metric-value">${latest.Vibration_mm_s.toFixed(2)}</div>
+                    <div class="metric-unit">mm/s</div>
+                    <div class="metric-status status-${vibStatus}">${vibStatus.toUpperCase()}</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-title">🏥 Health Score</div>
+                    <div class="metric-value">${calculateHealthScore()}</div>
+                    <div class="metric-unit">%</div>
+                    <div class="metric-status status-${getHealthStatus()}">${getHealthStatus().toUpperCase()}</div>
+                </div>
+            `;
+            
+            // Update chart
+            if (chart) {
+                chart.data.labels = readings.map((_, i) => i + 1);
+                chart.data.datasets[0].data = readings.map(r => r.Temperature_C);
+                chart.data.datasets[1].data = readings.map(r => r.Pressure_Bar);
+                chart.data.datasets[2].data = readings.map(r => r.Vibration_mm_s);
+                chart.update();
+            }
+            
+            // Update alerts
+            const alertsList = document.getElementById('alertsList');
+            if (alerts.length === 0) {
+                alertsList.innerHTML = '<div class="alert-item" style="justify-content: center; color: #718096;">No active alerts</div>';
+            } else {
+                alertsList.innerHTML = alerts.slice(0, 5).map(alert => `
+                    <div class="alert-item alert-${alert.severity.toLowerCase()}">
+                        <strong>${alert.severity}</strong>
+                        <span>${alert.message}</span>
+                        <span class="alert-time">${alert.time.toLocaleTimeString()}</span>
+                    </div>
+                `).join('');
+            }
+            
+            // Update stats
+            document.getElementById('totalReadings').textContent = readings.length;
+            document.getElementById('activeAlerts').textContent = alerts.length;
+            document.getElementById('healthScore').textContent = calculateHealthScore() + '%';
+            document.getElementById('lastUpdate').textContent = latest.timestamp.toLocaleTimeString();
+        }
+
+        // Calculate health score
+        function calculateHealthScore() {
+            if (readings.length === 0) return 100;
+            
+            const latest = readings[readings.length - 1];
+            let score = 100;
+            
+            if (latest.Temperature_C > 70) score -= 20;
+            if (latest.Temperature_C > 85) score -= 30;
+            if (latest.Pressure_Bar > 2.0) score -= 20;
+            if (latest.Pressure_Bar > 2.5) score -= 30;
+            if (latest.Vibration_mm_s > 1.2) score -= 20;
+            if (latest.Vibration_mm_s > 1.8) score -= 30;
+            
+            return Math.max(0, Math.min(100, score));
+        }
+
+        function getHealthStatus() {
+            const score = calculateHealthScore();
+            if (score > 70) return 'normal';
+            if (score > 40) return 'warning';
+            return 'critical';
+        }
+
+        // Toggle auto mode
+        function toggleAutoMode() {
+            autoMode = !autoMode;
+            const btn = document.getElementById('autoBtn');
+            
+            if (autoMode) {
+                btn.innerHTML = '<span>⏸️</span> Stop Auto';
+                btn.className = 'btn btn-danger';
+                autoInterval = setInterval(addReading, 3000);
+            } else {
+                btn.innerHTML = '<span>🔄</span> Start Auto';
+                btn.className = 'btn btn-success';
+                clearInterval(autoInterval);
+            }
+        }
+
+        // Clear data
+        function clearData() {
+            readings = [];
+            alerts = [];
+            if (chart) {
+                chart.data.labels = [];
+                chart.data.datasets.forEach(dataset => dataset.data = []);
+                chart.update();
+            }
+            document.getElementById('metricsGrid').innerHTML = '';
+            document.getElementById('alertsList').innerHTML = '<div class="alert-item" style="justify-content: center; color: #718096;">No active alerts</div>';
+            document.getElementById('totalReadings').textContent = '0';
+            document.getElementById('activeAlerts').textContent = '0';
+            document.getElementById('healthScore').textContent = '100%';
+            document.getElementById('lastUpdate').textContent = '--:--:--';
+        }
+
+        // Event listeners
+        document.getElementById('tempSlider').addEventListener('input', (e) => {
+            document.getElementById('tempValue').textContent = e.target.value + '°C';
+        });
+        
+        document.getElementById('pressureSlider').addEventListener('input', (e) => {
+            document.getElementById('pressureValue').textContent = e.target.value + ' Bar';
+        });
+        
+        document.getElementById('vibSlider').addEventListener('input', (e) => {
+            document.getElementById('vibValue').textContent = e.target.value + ' mm/s';
+        });
+
+        window.addEventListener('resize', () => chart?.resize());
+
+        // Initialize
+        window.onload = () => {
+            initChart();
+            checkAPI();
+            addReading();
+            addReading();
+            addReading();
+            setInterval(checkAPI, 30000);
+        };
+    </script>
+</body>
+</html>

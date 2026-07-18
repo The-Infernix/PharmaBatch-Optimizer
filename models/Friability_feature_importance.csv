@@ -1,0 +1,17 @@
+,feature,importance
+11,Drying_Time,0.4171476
+8,Granulation_Time,0.36152032
+12,Compression_Force,0.13307367
+9,Binder_Amount,0.044435658
+6,Power_Consumption_kW,0.02448627
+13,Machine_Speed,0.016378272
+3,Motor_Speed_RPM,0.0010820515
+0,Temperature_C,0.0010010831
+1,Pressure_Bar,0.00047227606
+4,Compression_Force_kN,0.00017372024
+2,Humidity_Percent,0.00015622642
+7,Vibration_mm_s,3.6103003e-05
+5,Flow_Rate_LPM,3.1704007e-05
+14,Lubricant_Conc,5.097557e-06
+10,Drying_Temp,0.0
+15,Moisture_Content,0.0

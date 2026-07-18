@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>API Key Tester</title>
+    <meta charset="UTF-8">
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            padding: 20px; 
+            max-width: 800px; 
+            margin: 0 auto;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 { color: #333; border-bottom: 2px solid #4CAF50; padding-bottom: 10px; }
+        input, button, select { 
+            padding: 12px; 
+            margin: 8px 0; 
+            width: 100%; 
+            box-sizing: border-box;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button:hover { background: #45a049; }
+        .success { 
+            color: #155724; 
+            background: #d4edda; 
+            padding: 15px; 
+            border-radius: 5px; 
+            border: 1px solid #c3e6cb;
+            margin-top: 20px;
+        }
+        .error { 
+            color: #721c24; 
+            background: #f8d7da; 
+            padding: 15px; 
+            border-radius: 5px; 
+            border: 1px solid #f5c6cb;
+            margin-top: 20px;
+        }
+        .warning { 
+            color: #856404; 
+            background: #fff3cd; 
+            padding: 15px; 
+            border-radius: 5px; 
+            border: 1px solid #ffeeba;
+            margin-top: 20px;
+        }
+        pre { 
+            background: #f8f9fa; 
+            padding: 15px; 
+            border-radius: 5px; 
+            overflow-x: auto;
+            border: 1px solid #dee2e6;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 12px;
+        }
+        .status-running { background: #4CAF50; color: white; }
+        .status-stopped { background: #f44336; color: white; }
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .key-display {
+            background: #2d2d2d;
+            color: #fff;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: monospace;
+            word-break: break-all;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔑 Manufacturing API Key Tester</h1>
+        
+        <!-- Your Generated Key Display -->
+        <div class="info-box">
+            <strong>🔐 Your Generated Key:</strong>
+            <div class="key-display" id="generatedKey">mk_ftHFFV3UOx7ePiA0-0JEL_0dVke4uPm23wl7JVsaTPE</div>
+            <button onclick="copyKey()" style="background: #2196F3; width: auto; padding: 8px 15px;">📋 Copy Key</button>
+        </div>
+        
+        <!-- Server Status -->
+        <div style="margin: 20px 0; padding: 15px; background: #f8f9fa; border-radius: 5px;">
+            <strong>🖥️ Server Status:</strong> 
+            <span id="serverStatus">Checking...</span>
+            <span id="statusBadge"></span>
+        </div>
+        
+        <!-- Input Form -->
+        <div>
+            <label><strong>API URL:</strong></label>
+            <input type="text" id="apiUrl" value="http://localhost:8000" placeholder="http://localhost:8000">
+            
+            <label><strong>API Key:</strong></label>
+            <input type="text" id="apiKey" value="mk_ftHFFV3UOx7ePiA0-0JEL_0dVke4uPm23wl7JVsaTPE" placeholder="Enter your API key">
+            
+            <label><strong>Test Parameters:</strong></label>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+                <input type="number" id="temp" value="45.0" step="0.1" placeholder="Temp °C">
+                <input type="number" id="pressure" value="0.8" step="0.1" placeholder="Pressure Bar">
+                <input type="number" id="speed" value="800" step="10" placeholder="Speed RPM">
+            </div>
+        </div>
+        
+        <!-- Buttons -->
+        <div style="display: flex; gap: 10px; margin: 20px 0;">
+            <button onclick="testKey()" style="flex: 2;">🔑 Test API Key</button>
+            <button onclick="checkServer()" style="flex: 1; background: #2196F3;">🔄 Check Server</button>
+        </div>
+        
+        <!-- Results -->
+        <div id="result"></div>
+    </div>
+
+    <script>
+        // Auto-check server on load
+        window.onload = function() {
+            checkServer();
+        };
+
+        function copyKey() {
+            const key = document.getElementById('generatedKey').textContent;
+            navigator.clipboard.writeText(key).then(() => {
+                alert('✅ API Key copied to clipboard!');
+            });
+        }
+
+        async function checkServer() {
+            const apiUrl = document.getElementById('apiUrl').value;
+            const serverStatus = document.getElementById('serverStatus');
+            const statusBadge = document.getElementById('statusBadge');
+            
+            serverStatus.textContent = 'Checking...';
+            
+            try {
+                const response = await fetch(`${apiUrl}/health`, {
+                    method: 'GET',
+                    headers: {'Content-Type': 'application/json'}
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    serverStatus.innerHTML = '✅ Running';
+                    statusBadge.innerHTML = '<span class="status-badge status-running">ONLINE</span>';
+                    showMessage('success', '✅ Server is running properly!');
+                } else {
+                    serverStatus.innerHTML = '❌ Error';
+                    statusBadge.innerHTML = '<span class="status-badge status-stopped">OFFLINE</span>';
+                    showMessage('error', `Server returned status: ${response.status}`);
+                }
+            } catch (error) {
+                serverStatus.innerHTML = '❌ Cannot connect';
+                statusBadge.innerHTML = '<span class="status-badge status-stopped">OFFLINE</span>';
+                showMessage('warning', 
+                    '⚠️ Cannot connect to server. Make sure:\n' +
+                    '1️⃣ FastAPI server is running: <code>python manufacturing_api.py</code>\n' +
+                    '2️⃣ CORS is enabled on the server\n' +
+                    '3️⃣ URL is correct: http://localhost:8000'
+                );
+            }
+        }
+
+        async function testKey() {
+            const apiUrl = document.getElementById('apiUrl').value;
+            const apiKey = document.getElementById('apiKey').value;
+            const temp = document.getElementById('temp').value;
+            const pressure = document.getElementById('pressure').value;
+            const speed = document.getElementById('speed').value;
+            
+            if (!apiKey) {
+                showMessage('error', '❌ Please enter an API key');
+                return;
+            }
+            
+            showMessage('info', '⏳ Testing API key...');
+            
+            try {
+                // Test 1: Validate the key
+                console.log('Testing key validation...');
+                const validateResponse = await fetch(`${apiUrl}/api/v1/validate-key`, {
+                    method: 'GET',
+                    headers: {
+                        'X-API-Key': apiKey,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                console.log('Validation response:', validateResponse.status);
+                
+                if (!validateResponse.ok) {
+                    const errorText = await validateResponse.text();
+                    throw new Error(`Validation failed (${validateResponse.status}): ${errorText}`);
+                }
+                
+                const keyInfo = await validateResponse.json();
+                console.log('Key info:', keyInfo);
+                
+                // Test 2: Make a prediction
+                console.log('Testing prediction...');
+                const predictResponse = await fetch(`${apiUrl}/api/v1/optimize`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-API-Key': apiKey
+                    },
+                    body: JSON.stringify({
+                        temperature: parseFloat(temp),
+                        pressure: parseFloat(pressure),
+                        motor_speed: parseFloat(speed),
+                        humidity: 30.0,
+                        compression_force: 12.0,
+                        vibration: 0.2
+                    })
+                });
+                
+                console.log('Prediction response:', predictResponse.status);
+                
+                if (!predictResponse.ok) {
+                    const errorText = await predictResponse.text();
+                    throw new Error(`Prediction failed (${predictResponse.status}): ${errorText}`);
+                }
+                
+                const result = await predictResponse.json();
+                console.log('Prediction result:', result);
+                
+                // Show success
+                const resultHtml = `
+                    <div class="success">
+                        <h3>✅ API Key Test Successful!</h3>
+                        
+                        <h4>📊 Key Details:</h4>
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <tr><td><strong>Tier:</strong></td><td>${keyInfo.tier || 'free'}</td></tr>
+                            <tr><td><strong>Remaining Requests:</strong></td><td>${keyInfo.remaining || 'N/A'}</td></tr>
+                        </table>
+                        
+                        <h4>🎯 Prediction Results:</h4>
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <tr><td><strong>Hardness:</strong></td><td>${result.predicted_hardness?.toFixed(1) || '0'} N</td></tr>
+                            <tr><td><strong>Friability:</strong></td><td>${result.predicted_friability?.toFixed(2) || '0'}%</td></tr>
+                            <tr><td><strong>Disintegration:</strong></td><td>${result.predicted_disintegration?.toFixed(1) || '0'} min</td></tr>
+                        </table>
+                        
+                        <h4>📦 Raw Response:</h4>
+                        <pre>${JSON.stringify(result, null, 2)}</pre>
+                    </div>
+                `;
+                
+                document.getElementById('result').innerHTML = resultHtml;
+                
+            } catch (error) {
+                console.error('Error:', error);
+                showMessage('error', error.message);
+            }
+        }
+
+        function showMessage(type, message) {
+            const resultDiv = document.getElementById('result');
+            const className = type === 'success' ? 'success' : 
+                            type === 'warning' ? 'warning' : 
+                            type === 'info' ? 'info-box' : 'error';
+            
+            let icon = type === 'success' ? '✅' : 
+                      type === 'warning' ? '⚠️' : 
+                      type === 'info' ? 'ℹ️' : '❌';
+            
+            resultDiv.innerHTML = `
+                <div class="${className}">
+                    <strong>${icon} ${type.toUpperCase()}:</strong><br>
+                    ${message.replace(/\n/g, '<br>')}
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
